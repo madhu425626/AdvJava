@@ -1,0 +1,437 @@
+/*
+JAVA CODING TASK
+JDBC CRUD Operations + Collections
+General Requirement: For each task, use JDBC for database operations and Java Collections to store/process retrieved records. Implement appropriate CRUD operations and use classes/objects for the entities. Do not use frameworks.
+Task 1 – Employee Management System
+Create an Employee Management System using JDBC + ArrayList.
+
+Employee details:
+• Employee ID
+• Employee Name
+• Department
+• Salary
+
+Operations:
+1. Insert employee.
+2. Retrieve all employees from the database.
+3. Store retrieved employees in an ArrayList.
+4. Display employees from the collection.
+5. Update employee salary.
+6. Delete employee.
+
+Tricky Requirement:
+After retrieving the records, find and display the employee with the highest salary using the collection, not directly through an SQL aggregate query.
+Task 2 – Student Management System
+Create a Student Management System using JDBC + HashSet.
+
+Student details:
+• Student ID
+• Student Name
+• Course
+• Marks
+
+Operations:
+1. Insert students.
+2. Retrieve students from the database.
+3. Store them in a HashSet.
+4. Display unique students.
+5. Update student marks.
+6. Delete a student.
+
+Tricky Requirement:
+Two Student objects with the same Student ID must be considered duplicates. Implement appropriate equals() and hashCode() methods.
+Task 3 – Product Management System
+Create a Product Management System using JDBC + ArrayList.
+
+Product details:
+• Product ID
+• Product Name
+• Category
+• Price
+
+Operations:
+1. Insert product.
+2. Retrieve all products.
+3. Store products in an ArrayList.
+4. Search for a product by Product ID.
+5. Update product price.
+6. Delete product.
+7. Display products sorted by price.
+
+Tricky Requirement:
+Perform the sorting using the Java Collection, rather than using ORDER BY in SQL.
+Task 4 – Bank Account Management System
+Create a Bank Account Management System using JDBC + HashMap.
+
+Account details:
+• Account Number
+• Customer Name
+• Account Type
+• Balance
+
+Operations:
+1. Insert account.
+2. Retrieve accounts from the database.
+3. Store accounts in a HashMap using Account Number as the key.
+4. Search for an account using the account number.
+5. Update balance.
+6. Delete an account.
+7. Display all accounts.
+
+Tricky Requirement:
+When searching for an account, retrieve the account directly from the HashMap instead of iterating through all accounts.
+Task 5 – Library Management System
+Create a Library Management System using JDBC + multiple Collections.
+
+Book details:
+• Book ID
+• Book Name
+• Author
+• Category
+• Price
+
+Operations:
+1. Insert book.
+2. Retrieve all books.
+3. Store books in an ArrayList.
+4. Create a collection containing unique authors.
+5. Search for a book by Book ID.
+6. Update book price.
+7. Delete a book.
+8. Sort books based on price.
+
+Tricky Requirement:
+Use:
+• ArrayList for storing books.
+• HashSet for storing unique author names.
+• Comparator for sorting books by price.
+
+Concepts Covered
+Task	JDBC	Collection
+1	CRUD	ArrayList
+2	CRUD	HashSet
+3	CRUD	ArrayList + Comparator
+4	CRUD	HashMap
+5	CRUD	ArrayList + HashSet + Comparator
+
+Total: 5 Real-Time Coding Tasks
+*/
+
+
+
+
+//prepareStatement always returns PreparedStatement
+//	select opts 
+// 1 -> list of emp 
+// 2 -> insert emp 
+// 3 -> update emp 
+// 4 -> delete emp 
+// 5 -> exit 
+
+package day4exam1;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Scanner;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class Ems {
+
+	static String driver = "oracle.jdbc.OracleDriver";
+	static String url = "jdbc:oracle:thin:@localhost:1521/FREEPDB1";
+	static String id = "madhu369";
+	static String pass	= "madhu123";
+	
+	List<Employee> listOfEmployees = new ArrayList<>();
+	
+	static Scanner sc = new Scanner(System.in);
+
+	
+	static Connection con()
+	{
+		Connection con = null;
+		try
+		{
+			Class.forName(driver);
+			con = DriverManager.getConnection(url,id,pass); //forgotten to pass id and pass in getConnection
+			
+		}catch(Exception e)
+		{
+			e.printStackTrace();
+		}	
+		
+		return con;
+	}
+	
+	public void storingDataIntoList()
+	{
+		try
+		{
+			
+		Connection con = Ems.con();
+		Statement smt = con.createStatement();
+		ResultSet rs = smt.executeQuery("SELECT * FROM EMP1");
+		
+		while(rs.next())
+		{
+			
+			listOfEmployees.add(new Employee(rs.getInt(1),rs.getString(2),rs.getString(3),rs.getInt(4)));
+		}
+
+		}
+		catch (Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	public void empList()	//-------------------------------------1) LIST OF EMP-----------------------------------------------
+	{
+		try
+		{
+			Connection con = Ems.con();
+			PreparedStatement ps1 = con.prepareStatement("SELECT * FROM emp1");
+			ResultSet rs = ps1.executeQuery();
+			System.out.println("All the list of Employees");
+			
+			
+			System.out.println("------------from arraylist------------------------");
+			for(Employee e:listOfEmployees)
+				
+			{
+				System.out.println(e.id());
+				System.out.println(e.name());
+				System.out.println(e.sal());
+				System.out.println(e.dept()+"\n");
+			}
+			
+			
+			while(rs.next())
+			{
+				System.out.println("id "+rs.getInt(1)+"\nName: "+rs.getString(2)+"\nDeparment: "+rs.getString(3)+"\nsal: "+rs.getInt(4)+"\n");
+				
+				listOfEmployees.add(new Employee(rs.getInt(1),rs.getString(2),rs.getString(3),rs.getInt(4)));
+			}
+			
+			System.out.println("------------from arraylist------------------------");
+
+			while(rs.next())
+			{
+				System.out.println("id "+rs.getInt(1)+"\nName: "+rs.getString(2)+"\nDeparment: "+rs.getString(3)+"\nsal: "+rs.getInt(4)+"\n");
+				
+			}
+			
+			System.out.println(listOfEmployees);
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	public void insertEmp() //----------------------------------------2) INSERT INTO LIST-------------------------------------------
+	{
+		try
+		{
+			Connection con = Ems.con();
+			PreparedStatement ps2 = con.prepareStatement("INSERT INTO emp1 VALUES(?,?,?,?)");
+			
+			System.out.println("enter values");
+			
+			System.out.println("enter id");
+			int id=Integer.parseInt(sc.nextLine());
+			
+			System.out.println("enter name");
+			String name=(sc.nextLine());
+			
+			System.out.println("enter dept");
+			String dept=(sc.nextLine());
+			
+			System.out.println("enter sal");
+			int sal=Integer.parseInt(sc.nextLine());
+			
+			System.out.println("------------from arraylist------------------------");
+
+			listOfEmployees.add(new Employee(id,name,dept,sal));
+			
+			for(Employee e:listOfEmployees)
+				
+			{
+				System.out.println(e.id());
+				System.out.println(e.name());
+				System.out.println(e.sal());
+				System.out.println(e.dept()+"\n");
+			}
+			
+			System.out.println("------------from arraylist------------------------");
+
+			System.out.println("added into list...");
+			ps2.setInt(1,id);
+			ps2.setString(2, name);
+			ps2.setString(3, dept);
+			ps2.setInt(4,sal);
+			
+			
+			int result = ps2.executeUpdate();
+			
+			if(result == 1)
+			{
+				System.out.println("row inserted");
+			}
+			else
+			{
+				System.out.println("row not inserted ");
+			}
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+		}
+		
+	}
+	
+	public void updateEmp()//-------------------------------------------3)update list------------------------------------------------------
+	{
+		try
+		{
+			
+			Connection con = Ems.con();
+			
+			System.out.println("enter id");
+			int id = Integer.parseInt(sc.nextLine());
+			
+			System.out.println("enter new salary");
+			int newSal = Integer.parseInt(sc.nextLine());
+			
+			System.out.println("------------from arraylist------------------------");
+
+			
+			for(Employee e:listOfEmployees)		//each employee from lost of employees
+			{
+				if(e.id() == id)
+				{
+					Integer index = listOfEmployees.indexOf(e);							//index position of employee
+					Employee updateEmp = new Employee(e.id(),e.name(),e.dept(),newSal);	//new emp
+					listOfEmployees.set(index,updateEmp);								//replacing new object
+					System.out.println(" "+e.sal());					//e is list of employees of before update so pointing to oldlist
+					System.out.println(" "+updateEmp.sal());					// new object is not pointed to list
+				
+				}
+			
+			}
+			
+			System.out.println("------------from arraylist------------------------");
+
+			
+			PreparedStatement ps3 = con.prepareStatement("UPDATE EMP1 SET sal = "+newSal+" where id ="+id);
+			int result = ps3.executeUpdate();
+			
+			if(result == 1)
+			{
+				System.out.println("row updated");
+			}
+			else
+			{
+				System.out.println("row not updated");
+
+			} 
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	public void deleteEmp()// ----------------------------------4) remove employee-----------------------------------------------------
+	{
+		try
+		{
+			Connection con = Ems.con();
+			
+			System.out.println("enter id to delete emp");
+			int id=Integer.parseInt(sc.nextLine());
+			
+			
+			System.out.println("------------from arraylist------------------------");
+			
+			Iterator<Employee> it = listOfEmployees.iterator();
+			
+			while(it.hasNext()) // checks the employee is present or not
+			{
+				Employee e = it.next();
+				
+				if(e.id() == id)
+				{
+					it.remove();
+				}
+			}
+			for(Employee e:listOfEmployees)
+				
+			{
+				System.out.println(e.id());
+				System.out.println(e.name());
+				System.out.println(e.sal());
+				System.out.println(e.dept()+"\n");
+
+			}
+			
+			System.out.println("------------from arraylist------------------------");
+
+			
+			PreparedStatement ps4 = con.prepareStatement("Delete emp1 where id="+id);
+			int result = ps4.executeUpdate();
+			
+			if(result == 1)
+			{
+				System.out.println("row deleted");
+			}
+			else
+			{
+				System.out.println("row not deleted");
+			}
+			
+			
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+		}
+	}
+	
+	public static void main(String[] args) {
+		Ems  employee= new Ems();
+		employee.storingDataIntoList();
+		// TODO Auto-generated method stub
+		System.out.println("select opts \n 1 -> list of emp \n 2 -> insert emp \n 3 -> update emp \n 4 -> delete emp \n 5 -> exit ");
+		while(true)
+		{
+			System.out.println("enter choice:");
+			int choice = Integer.parseInt(sc.nextLine());
+			switch(choice)
+			{
+			case 1 -> employee.empList();
+			case 2 -> employee.insertEmp();
+			case 3 -> employee.updateEmp();
+			case 4 -> employee.deleteEmp();
+			case 5 -> 
+			{
+				System.out.println("Thank you");
+				System.exit(0);			
+			}
+			default -> System.out.println("invalid selection");
+			}			
+		}
+	
+	}
+
+}
+
+record Employee(Integer id, String name, String dept, Integer sal)
+{
+	
+}
